@@ -1,4 +1,6 @@
 from flask import Flask, render_template, jsonify
+import requests
+
 
 app = Flask(__name__)
 
@@ -16,7 +18,17 @@ def home():
 
 @app.route("/api/v1/<word>")
 def get_definition(word):
-    definition = dictionary.get(word.lower(), "Word not found in dictionary")
+    url = f"https://api.dictionaryapi.dev/api/v2/entries/en/{word}"
+    response = requests.get(url)
+    if response.status_code == 200:
+        data = response.json()
+        try:
+           definition = data[0]['meanings'][0]['definitions'][0]['definition']
+        except (KeyError, IndexError):
+            definition = "Definition not found"
+    else:
+        definition = "Word not found in dictionary"
+
     return render_template("word.html", word=word, definition=definition)
 
 
